@@ -33,6 +33,7 @@ bool DisplayAddon::available() {
             gpOptions.font.fontData = GP_Font_Standard;
             gpOptions.font.width = 6;
             gpOptions.font.height = 8;
+            gpOptions.contrast = options.contrast;
             gpDisplay->init(gpOptions);
             setDisplayPower(0);
             delete gpDisplay;
@@ -55,6 +56,7 @@ void DisplayAddon::setup() {
         gpOptions.font.fontData = GP_Font_Standard;
         gpOptions.font.width = 6;
         gpOptions.font.height = 8;
+        gpOptions.contrast = options.contrast;
     } else {
         return;
     }
@@ -62,17 +64,16 @@ void DisplayAddon::setup() {
     // Setup GPGFX
     gpDisplay->init(gpOptions);
 
-    displaySaverTimer = options.displaySaverTimeout;
-    displaySaverTimeout = displaySaverTimer;
+    loadDisplaySaverOptions();
     configMode = DriverManager::getInstance().isConfigMode();
     turnOffWhenSuspended = options.turnOffWhenSuspended;
-    displaySaverMode = options.displaySaverMode;
 
     prevValues = Storage::getInstance().GetGamepad()->debouncedGpio;
 
     // set current display mode
     if (!configMode) {
-        if (Storage::getInstance().getDisplayOptions().splashMode != static_cast<SplashMode>(SPLASH_MODE_NONE)) {
+        if (Storage::getInstance().getDisplayOptions().splashMode != static_cast<SplashMode>(SPLASH_MODE_NONE) ||
+            Storage::getInstance().getDisplayOptions().splashTextEnabled) {
             currDisplayMode = DisplayMode::SPLASH;
         } else {
             currDisplayMode = DisplayMode::BUTTONS;
@@ -84,13 +85,25 @@ void DisplayAddon::setup() {
     updateDisplayScreen();
     setMenuMappings();
 
-    EventManager::getInstance().registerEventHandler(GP_EVENT_PROFILE_CHANGE, GPEVENT_CALLBACK(this->handleProfileChange(event)));
-    EventManager::getInstance().registerEventHandler(GP_EVENT_RESTART, GPEVENT_CALLBACK(this->handleSystemRestart(event)));
-    EventManager::getInstance().registerEventHandler(GP_EVENT_MENU_NAVIGATE, GPEVENT_CALLBACK(this->handleMenuNavigation(event)));
-    EventManager::getInstance().registerEventHandler(GP_EVENT_SYSTEM_ERROR, GPEVENT_CALLBACK(this->handleSystemError(event)));
+    EventManager::getInstance().registerEventHandler(GP_EVENT_PROFILE_CHANGE, GPEVENT_CALLBACK(this->handleProfileChange(event)), this);
+    EventManager::getInstance().registerEventHandler(GP_EVENT_RESTART, GPEVENT_CALLBACK(this->handleSystemRestart(event)), this);
+    EventManager::getInstance().registerEventHandler(GP_EVENT_MENU_NAVIGATE, GPEVENT_CALLBACK(this->handleMenuNavigation(event)), this);
+    EventManager::getInstance().registerEventHandler(GP_EVENT_SYSTEM_ERROR, GPEVENT_CALLBACK(this->handleSystemError(event)), this);
+}
+
+void DisplayAddon::loadDisplaySaverOptions() {
+    const DisplayOptions& options = Storage::getInstance().getDisplayOptions();
+    displaySaverTimer = options.displaySaverTimeout;
+    displaySaverTimeout = displaySaverTimer;
+    displaySaverMode = options.displaySaverMode;
 }
 
 bool DisplayAddon::updateDisplayScreen() {
+    // the mini menu can change these
+    if (prevDisplayMode == MAIN_MENU && currDisplayMode != MAIN_MENU) {
+        loadDisplaySaverOptions();
+    }
+
     if ( gpScreen != nullptr ) {
         gpScreen->shutdown();
         delete gpScreen; // Virtual deconstructor
@@ -189,8 +202,8 @@ void DisplayAddon::setMenuMappings()
     GpioMappingInfo* pinMappings = Storage::getInstance().getProfilePinMappings();
     for (Pin_t pin = 0; pin < (Pin_t)NUM_BANK0_GPIOS; pin++) {
         switch (pinMappings[pin].action) {
-            case GpioAction::MENU_NAVIGATION_TOGGLE: mapMenuToggle->pinMask |= 1 << pin; break;
-            case GpioAction::MENU_NAVIGATION_SELECT: mapMenuSelect->pinMask |= 1 << pin; break;
+            case GpioAction::MENU_NAVIGATION_TOGGLE: mapMenuToggle->pinMask |= Mask_t{1} << pin; break;
+            case GpioAction::MENU_NAVIGATION_SELECT: mapMenuSelect->pinMask |= Mask_t{1} << pin; break;
             default:    break;
         }
     }

@@ -31,23 +31,62 @@ on:
           - FlatboxRev8
           - Granola
           - GranolaBeacon
-          - KB2040
+          - AdafruitKB2040
           - KeyboardConverter
-          - Haute42COSMOX
+          - Haute42COSMOXB16
+          - Haute42COSMOXC16
+          - Haute42COSMOXC16S
+          - Haute42COSMOXCAS
+          - Haute42COSMOXCASLite
+          - Haute42COSMOXCAT
+          - Haute42COSMOXE16
+          - Haute42COSMOXG12
+          - Haute42COSMOXG13
+          - Haute42COSMOXG16
+          - Haute42COSMOXM12Plus
+          - Haute42COSMOXM13
+          - Haute42COSMOXM16
+          - Haute42COSMOXM16Plus
           - Haute42COSMOXMLite
+          - Haute42COSMOXMini
           - Haute42COSMOXMUltra
+          - Haute42COSMOXMUltraGen2
+          - Haute42COSMOXP12
+          - Haute42COSMOXR16
+          - Haute42COSMOXS13
+          - Haute42COSMOXS16
+          - Haute42COSMOXT12
+          - Haute42COSMOXT13
+          - Haute42COSMOXT16
+          - Haute42COSMOXU12
+          - Haute42COSMOXU16
+          - Haute42COSMOXX
           - Haute42COSMOXXAnalog
+          - Haute42COSMOXXMove
           - Liatris
+          - MavercadeKeebBrawler01
+          - MavercadeKeebBrawler02MX
+          - MavercadeKeebBrawler02MXRev3
+          - MavercadeKeebBrawler03MX
+          - MavercadeKeebBrawler03MXRev3
+          - MavercadeKeebBrawler04MX
+          - MavercadeKeebBrawler04MXRev3
+          - MavercadeKeebBrawler05
+          - MavercadeKeebFighter02
+          - MavercadeKeebFighter03
+          - MavercadeKeebFighter04
+          - MavercadeKeebFighterPlusS3
+          - MavercadeKeebFighterPlusS3Rev3
+          - MavercadeKeebFighterPlusS4
+          - MavercadeKeebFighterPlusS4Rev3
           - MavercadeRev1
-          - MavercadeRev2
-          - MavercadeRev3
           - MiSTercadeV2
           - OpenCore0
           - OpenCore0MIXUP
           - OpenCore0WASD
           - OSUMGP-RP2040
-          - PicoAnn
           - PicoFightingBoard
+          - PimoroniPicoPlus2
           - PXPGamepad
           - ReflexCtrlGenesis6
           - ReflexCtrlNES
@@ -64,7 +103,7 @@ on:
           - SparkFunProMicro
           - SparkFunProMicroRP2350
           - WaveshareZero
-          - Stress
+          - WaveshareRP2350BPlusW
           - SGFDevices
           - ZeroRhythm
 
@@ -74,35 +113,58 @@ env:
 jobs:
   call-node-workflow:
     uses: ./.github/workflows/node.js.yml
+  build-config-list:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6.0.1
+      - id: set-matrix
+        run: |
+          CONFIG_DIRS=$(ls -d ./configs/*/ | cut -f3 -d'/' | jq -R -s -c 'split("\n")[:-1]')
+          echo "matrix=$CONFIG_DIRS" >> $GITHUB_OUTPUT
   build:
-    needs: call-node-workflow
+    needs: [call-node-workflow, build-config-list]
     # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
     # You can convert this to a matrix build if you need cross-platform coverage.
     # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
     runs-on: ubuntu-22.04
     strategy:
       matrix:
-        GP2040_BOARDCONFIG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.board_config != '' && fromJSON(format('["{0}"]', github.event.inputs.board_config)) || fromJSON('["ARCController", "ASiLVLABC", "ASiLVLWASD", "Blank", "Pico", "PicoW", "Pico2", "BentoBox", "FlatboxRev4", "FlatboxRev5", "FlatboxRev5RGB", "FlatboxRev5USBPassthrough", "FlatboxRev5Southpaw", "FlatboxRev8", "Granola", "GranolaBeacon", "KB2040", "KeyboardConverter", "Haute42COSMOX", "Haute42COSMOXMLite", "Haute42COSMOXMUltra", "Haute42COSMOXXAnalog", "Liatris", "MavercadeRev1", "MavercadeRev2", "MavercadeRev3", "MiSTercadeV2", "OpenCore0", "OpenCore0MIXUP", "OpenCore0WASD", "OSUMGP-RP2040", "PicoAnn", "PicoFightingBoard", "PXPGamepad", "ReflexCtrlGenesis6", "ReflexCtrlNES", "ReflexCtrlSaturn", "ReflexCtrlSNES", "ReflexCtrlVB", "ReflexEncodeV1.2", "ReflexEncodeV2.0", "RP2040AdvancedBreakoutBoard", "RP2040AdvancedBreakoutBoardUSBPassthrough", "RP2040MiniBreakoutBoard", "RP2040MiniBreakoutBoardUSBPassthrough", "SeeedXIAORP2040", "SparkFunProMicro", "SparkFunProMicroRP2350", "WaveshareZero", "Stress", "SGFDevices", "ZeroRhythm"]') }}
+        GP2040_BOARDCONFIG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.board_config != '' && fromJSON(format('["{0}"]', github.event.inputs.board_config)) || fromJSON(needs.build-config-list.outputs.matrix) }}
     steps:
       - name: Setup cmake
         uses: jwlawson/actions-setup-cmake@v2
         with:
-          cmake-version: "3.17.x"
+          cmake-version: "3.31.x"
       - name: Verify cmake
         run: cmake --version
 
       #Global Setup
       - name: Checkout GP2040-CE
-        uses: actions/checkout@v4.1.1
+        uses: actions/checkout@v6.0.1
         with:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Setup SDK pipeline
-        uses: Fortinbra/RaspberryPiPicoBuild@v7
+      - name: arm-none-eabi-gcc GNU Arm Embedded Toolchain
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with: 
+          release: '15.3.Rel1'
+
+      - name: Checkout pico-sdk/2.3.1
+        uses: actions/checkout@v6.0.1
+        with:
+          repository: raspberrypi/pico-sdk
+          ref: 2.3.1
+          path: pico-sdk
+
+      - name: Checkout pico-sdk submodules
+        working-directory: ${{github.workspace}}/pico-sdk
+        run: git submodule update --init
 
       - name: Download a Build Artifact
-        uses: actions/download-artifact@v4.1.2
+        uses: actions/download-artifact@v7.0.0
         with:
           name: fsData
           path: ${{github.workspace}}/lib/httpd/
@@ -114,25 +176,14 @@ jobs:
 
       - name: Pico Build Configure CMake
         shell: bash
-        if: ${{ matrix.GP2040_BOARDCONFIG != 'PicoW' && matrix.GP2040_BOARDCONFIG != 'Pico2' && matrix.GP2040_BOARDCONFIG != 'SparkFunProMicroRP2350' && matrix.GP2040_BOARDCONFIG != 'FlatboxRev8' }}
         run: PICO_SDK_PATH=${{github.workspace}}/pico-sdk GP2040_BOARDCONFIG=${{ matrix.GP2040_BOARDCONFIG }} SKIP_WEBBUILD=TRUE cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
-
-      - name: PicoW Build Configure CMake
-        shell: bash
-        if: ${{ matrix.GP2040_BOARDCONFIG == 'PicoW'}}
-        run: PICO_SDK_PATH=${{github.workspace}}/pico-sdk GP2040_BOARDCONFIG=${{ matrix.GP2040_BOARDCONFIG }} SKIP_WEBBUILD=TRUE cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DPICO_BOARD=pico_w
-
-      - name: Pico2 Build Configure CMake
-        shell: bash
-        if: ${{ matrix.GP2040_BOARDCONFIG == 'Pico2' || matrix.GP2040_BOARDCONFIG == 'SparkFunProMicroRP2350' || matrix.GP2040_BOARDCONFIG == 'FlatboxRev8' }}
-        run: PICO_SDK_PATH=${{github.workspace}}/pico-sdk GP2040_BOARDCONFIG=${{ matrix.GP2040_BOARDCONFIG }} SKIP_WEBBUILD=TRUE cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DPICO_BOARD=pico2 -DPICO_PLATFORM=rp2350-arm-s
 
       - name: Pico Build
         shell: bash
         run: GP2040_BOARDCONFIG=${{ matrix.GP2040_BOARDCONFIG }} cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}} --parallel ${{steps.core_count.outputs.output}}
 
       - name: Upload Pico Artifact
-        uses: actions/upload-artifact@v4.3.1
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: GP2040-CE - ${{ matrix.GP2040_BOARDCONFIG }}
           path: ${{github.workspace}}/build/GP2040-CE_*_${{ matrix.GP2040_BOARDCONFIG }}.uf2
@@ -140,7 +191,7 @@ jobs:
 
       - name: Upload .elf Artifact
         if: ${{ matrix.GP2040_BOARDCONFIG == 'Pico'}}
-        uses: actions/upload-artifact@v4.3.1
+        uses: actions/upload-artifact@v6.0.0
         with:
           name: elf
           path: ${{github.workspace}}/build/GP2040-CE_*_${{ matrix.GP2040_BOARDCONFIG }}.elf

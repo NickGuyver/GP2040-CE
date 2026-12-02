@@ -11,6 +11,9 @@
 
 #define BOARD_CONFIG_LABEL "XS-2040"
 
+#define I2C_PCF8575_ENABLED 1
+#define PCF8575_USE_PCAL6416A
+
 // Main pin mapping configuration
 //                                                           // GP2040 | Xinput | Switch  | PS3/4/5  | Dinput | Arcade |
 #define PCF8575_PIN09_ACTION GpioAction::BUTTON_PRESS_UP     // UP     | UP     | UP      | UP       | UP     | UP     |
@@ -18,7 +21,9 @@
 #define PCF8575_PIN10_ACTION GpioAction::BUTTON_PRESS_RIGHT  // RIGHT  | RIGHT  | RIGHT   | RIGHT    | RIGHT  | RIGHT  |
 #define PCF8575_PIN11_ACTION GpioAction::BUTTON_PRESS_LEFT   // LEFT   | LEFT   | LEFT    | LEFT     | LEFT   | LEFT   |
 #define PCF8575_PIN15_ACTION GpioAction::BUTTON_PRESS_B1     // B1     | A      | B       | Cross    | 2      | K1     |
+#define GPIO_PIN_04 GpioAction::BUTTON_PRESS_B1
 #define GPIO_PIN_03 GpioAction::BUTTON_PRESS_B2              // B2     | B      | A       | Circle   | 3      | K2     |
+#define GPIO_PIN_12 GpioAction::BUTTON_PRESS_B2
 #define GPIO_PIN_02 GpioAction::BUTTON_PRESS_R2              // R2     | RT     | ZR      | R2       | 8      | K3     |
 #define GPIO_PIN_13 GpioAction::BUTTON_PRESS_L2              // L2     | LT     | ZL      | L2       | 7      | K4     |
 #define PCF8575_PIN01_ACTION GpioAction::BUTTON_PRESS_B3     // B3     | X      | Y       | Square   | 1      | P1     |
@@ -30,6 +35,7 @@
 #define GPIO_PIN_09 GpioAction::BUTTON_PRESS_L3              // L3     | LS     | LS      | L3       | 11     | LS     |
 #define GPIO_PIN_19 GpioAction::BUTTON_PRESS_R3              // R3     | RS     | RS      | R3       | 12     | RS     |
 #define GPIO_PIN_10 GpioAction::BUTTON_PRESS_A1              // A1     | Guide  | Home    | PS       | 13     | ~      |
+#define GPIO_PIN_20 GpioAction::BUTTON_PRESS_A1
 #define PCF8575_PIN00_ACTION GpioAction::BUTTON_PRESS_A2     // A2     | ~      | Capture | ~        | 14     | ~      |
 
 
@@ -92,7 +98,9 @@
 #define ANALOG_INPUT_ENABLED 1
 #define ANALOG_ADC_1_VRX 27
 #define ANALOG_ADC_1_VRY 26
+#define ANALOG_ADC_1_INVERT INVERT_Y
 #define ANALOG_ADC_2_VRX 28
 #define ANALOG_ADC_2_VRY 29
+#define ANALOG_ADC_2_INVERT INVERT_Y
 
 #endif

@@ -1,7 +1,8 @@
 export default {
-  'header-text': 'ホールセンサボタン',
-	'desc-header-text': 'ホールセンサボタンでは４チャンネル、８チャンネル及び１６チャンネルマルチプレクサに対応しています。',
-    'available-pins-text': '利用可能ADC端子: {{pins}}',
+	'header-text': 'ホールセンサボタン',
+	'desc-header-text':
+		'ホールセンサボタンでは４チャンネル、８チャンネル及び１６チャンネルマルチプレクサに対応しています。',
+	'available-pins-text': '利用可能ADC端子: {{pins}}',
 	'multiplexer-channel-select': 'マルチプレクサチャンネル数',
 	'direct-no-mux': '直接接続（MUX無し）',
 	'4-channels': '4チャンネル',
@@ -11,10 +12,15 @@ export default {
 	'select-pin-1': 'セレクト端子 1',
 	'select-pin-2': 'セレクト端子 2',
 	'select-pin-3': 'セレクト端子 3',
+	'separate-select-pins-label': '個別のセレクト端子を有効化',
 	'adc-pin-0': 'ADC端子 0',
 	'adc-pin-1': 'ADC端子 1',
 	'adc-pin-2': 'ADC端子 2',
 	'adc-pin-3': 'ADC端子 3',
+	'adc-pin-4': 'ADC端子 4',
+	'adc-pin-5': 'ADC端子 5',
+	'adc-pin-6': 'ADC端子 6',
+	'adc-pin-7': 'ADC端子 7',
 	'action-assignment-sub-header': 'ホールセンサボタン割当',
 	'multiplexer-label': 'マルチプレクサ',
 	'channel-label': 'チャンネル',
@@ -22,10 +28,38 @@ export default {
 	'voltage-table-hide-label': '電圧設定表を隠す',
 	'voltage-table-header-text': 'ホールセンサ電圧設定表',
 	'voltage-table-idle-text': '未押下',
-	'voltage-table-trigger-text': '押下判定値',
-	'voltage-table-max-text': '最大値',
+	'voltage-table-trigger-text': '作動点',
+	'voltage-table-pressed-text': '最大押下',
 	'voltage-table-polarity-text': '極性',
+	'voltage-table-rapid-trigger-text': 'ラピッドトリガー',
+	'voltage-table-press-sensitivity-text': 'RT 押下',
+	'voltage-table-release-sensitivity-text': 'RT 戻り',
+	'voltage-table-continuous-text': '連続 RT',
+	'voltage-table-noise-text': 'ヒステリシス',
 	'voltage-table-disabled-label': '(無効)',
+	'voltage-table-enabled-label': '有効',
+	'voltage-table-off-label': '無効',
+	'voltage-table-na-label': 'N/A',
+	'voltage-table-separate-text': '個別 RT',
+	'voltage-table-edit-label': 'テーブル編集',
+	'voltage-table-unsaved-text': '{{count}}個のトリガーが未保存',
+	'voltage-table-discard-button': '未保存の変更を破棄',
+	'voltage-table-discard-confirm':
+		'編集中のみ保存のトリガー設定や調整知を破棄します。よろしいですか？',
+	'direct-label': '直接',
+	'quick-calibration-button': 'クイック調整 ⚡',
+	'quick-calibration-header-text': 'クイック調整',
+	'quick-calibration-instructions':
+		'すべてのボタンが未押下状態で開いてください。各ボタンを下死点まで押下してから離してください。ボタンの可動範囲が記録され緑になります。' +
+		'すべて完了したら完了ボタンを推してください。緑になったボタンのみ更新されます。作動点については同様の値が保持されます。' +
+		'完了後には必ず押下判定値保存ボタンを押してください。',
+	'quick-calibrated-count': '{{total}} 中 {{count}} 個調整完了',
+	'quick-no-triggers': 'ADC端子にトリガーが有効なマルチプレクサ端子がありません',
+	'quick-read-error': 'ホールセンサトリガーの値を読み込めませんでした。',
+	'quick-cancel-button': 'キャンセル',
+	'quick-finish-button': '完了',
+	'switch-travel-label': 'スイッチストローク変換(mm)',
+	'switch-travel-placeholder': '例：4.0',
 	'overwrite-all-warning': '全ボタンに反映',
 	'overwrite-confirm': '全ボタン設定反映確認',
 	'next-calibration-text': '次へ',
@@ -38,24 +72,45 @@ export default {
 	'pressed-text': '押下！',
 	'idle-input-text': '未押下電圧',
 	'activation-input-text': '押下判定電圧',
+	'actuation-point-text': '作動点',
+	'rapid-trigger-description':
+		'ラピッドトリガーは固定の作動点ではなく押下方向と戻り方向のそれぞれのストローク量で押下状態を判定します。連続ラピッドトリガーを有効にしない限りは一定の作動点以下でのみ稼働します。',
+	'rt-sensitivity-input-text': 'ラピッドトリガー感度',
+	'rt-sensitivity-description':
+		'ボタンが未押下判定になるために必要な戻り方向のストローク量、または押下方向で押下判定になるまでのストローク量。値が少ない程判定しやすくなります。',
+	'rt-press-sensitivity-input-text': '押下方向感度',
+	'rt-press-sensitivity-description':
+		'ラピッドトリガーリリース後に再度押下判定するために必要な押下ストローク量',
+	'rt-release-sensitivity-input-text': '戻り方向感度',
+	'rt-release-sensitivity-description':
+		'押下判定解除に必要な戻り方向のストローク量',
+	'rt-separate-sensitivity-label': '押下／戻り方向個別感度設定',
+	'rt-separate-sensitivity-description':
+		'押下方向と戻り方向で個別の感度を設定します。',
+	'rt-continuous-label': '連続ラピッドトリガー',
+	'rt-continuous-description':
+		'作動点未満でも完全にボタンがリリースされるまでラピッドトリガー判定を有効にします。',
+	'hysteresis-input-text': 'ヒステリシス',
+	'hysteresis-description':
+		'チャタリング除去に設定するヒステリシス値。ラピッドトリガーの最低感度にもなるため、センサーのノイズ値よりは大きく設定してください。',
 	'pressed-input-text': '最大押下電圧',
 	'activation-reading-text': '押下判定電圧値:',
 	'calibrate-all-button': '全センサの調整 🧲',
 	'calibration-header-text': 'ホールセンサ調整',
 	'calibration-idle-text': '未押下電圧値:',
 	'calibration-pressed-text': '最大押下電圧値:',
-	'calibration-trigger-text': '押下判定電圧値',
-	'calibration-flip-polarity': '極性反転 (未実装)',
+	'calibration-flip-polarity': '極性反転',
+	'calibration-flip-rapid-trigger': 'ラピッドトリガー有効化',
 	'calibration-back-button': '戻る',
 	'calibration-first-step':
 		'まずはホールセンサスイッチの未押下状態と完全押下状態の電圧を調整します。' +
 		'調整後、トリガーの判定位置を好みのストローク量に調整します。' +
 		'まずは未押下状態での電圧を調整しましょう。ホールセンサ対応ボタンを触っていない状態で「未押下状態調整」ボタンを押して下さい。',
 	'calibration-second-step':
-		'次に、ホールセンサ対応ボタンを一番下まで押し込んだ状態でボタンを押して下さい。ボタン反応位置は後ほど調整します。',
+		'次に、ホールセンサ対応ボタンを一番下まで押し込んだ状態でボタンを押して下さい。ボタン作動位置は後ほど調整します。',
 	'calibration-third-step':
-	  '最後に、ボタン押下判定電圧を設定して、好みのストロークでボタン押下判定するよう設定しましょう。' +
+		'最後に、ボタン作動判定電圧を設定して、好みのストロークでボタンが作動判定するよう設定しましょう。' +
 		'調整が完了したら、「調整完了」または「次へ」ボタンを押して設定を保存し、動作確認してください。',
 	'calibration-manual-step':
-	  '以下の設定値を好みの値に設定してください。設定後、全ボタンに設定を反映できます。',
+		'以下の設定値を好みの値に設定してください。設定後、全ボタンに設定を反映できます。',
 };

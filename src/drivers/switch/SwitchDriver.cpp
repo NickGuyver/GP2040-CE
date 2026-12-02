@@ -1,5 +1,7 @@
 #include "drivers/switch/SwitchDriver.h"
 #include "drivers/shared/driverhelper.h"
+#include "drivers/shared/InputReportPolicy.h"
+#include "drivers/shared/USBReportScheduler.h"
 
 void SwitchDriver::initialize() {
 	switchReport = {
@@ -17,15 +19,23 @@ void SwitchDriver::initialize() {
 		.name = "SWITCH",
 	#endif
 		.init = hidd_init,
-		.reset = hidd_reset,
-		.open = hidd_open,
+		.reset = USBReportScheduler::resetHid,
+		.open = USBReportScheduler::openHid,
 		.control_xfer_cb = hidd_control_xfer_cb,
-		.xfer_cb = hidd_xfer_cb,
-		.sof = NULL
+		.xfer_cb = USBReportScheduler::onHidTransfer,
+		.sof = USBReportScheduler::onSof
 	};
 }
 
 bool SwitchDriver::process(Gamepad * gamepad) {
+	USBReportScheduler &scheduler = USBReportScheduler::getInstance();
+	if (analogSchedulingProfile != gamepad->lastReinitProfileNumber) {
+		analogSchedulingProfile = gamepad->lastReinitProfileNumber;
+		analogSchedulingAllowed = !hasDigitalAxisMappings();
+		scheduler.resetInputTiming();
+	}
+	scheduler.beginInputProcessing();
+
 	switch (gamepad->state.dpad & GAMEPAD_MASK_DPAD)
 	{
 		case GAMEPAD_MASK_UP:                        switchReport.hat = SWITCH_HAT_UP;        break;
@@ -55,6 +65,14 @@ bool SwitchDriver::process(Gamepad * gamepad) {
 		| (gamepad->pressedA1() ? SWITCH_MASK_HOME    : 0)
 		| (gamepad->pressedA2() ? SWITCH_MASK_CAPTURE : 0)
 	;
+	if (gamepad->hasAnalogTriggers || gamepad->hasLeftAnalogStick) {
+		if (gamepad->state.lt > 0)
+			switchReport.buttons |= SWITCH_MASK_ZL;
+	}
+	if (gamepad->hasAnalogTriggers || gamepad->hasRightAnalogStick) {
+		if (gamepad->state.rt > 0)
+			switchReport.buttons |= SWITCH_MASK_ZR;
+	}
 
 	switchReport.lx = static_cast<uint8_t>(gamepad->state.lx >> 8);
 	switchReport.ly = static_cast<uint8_t>(gamepad->state.ly >> 8);
@@ -65,16 +83,17 @@ bool SwitchDriver::process(Gamepad * gamepad) {
 	if (tud_suspended())
 		tud_remote_wakeup();
 
-	void * report = &switchReport;
-	uint16_t report_size = sizeof(switchReport);
-	if (memcmp(last_report, report, report_size) != 0) {
-		// HID ready + report sent, copy previous report
-		if (tud_hid_ready() && tud_hid_report(0, report, report_size) == true ) {
-			memcpy(last_report, report, report_size);
-			return true;
-		}
+	bool sent = false;
+	if (scheduler.needsReport() || memcmp(last_report, &switchReport, sizeof(switchReport)) != 0) {
+		USBReportPriority priority{switchReport.buttons};
+		// Neutral is a distinct hat position and must reach the host between directions.
+		priority.digital |= uint32_t{1} << (16 + switchReport.hat);
+		bool const allowAnalogScheduling = analogSchedulingAllowed && gamepad->getActiveDpadMode() == DPAD_MODE_DIGITAL;
+		sent = scheduler.sendDirectReport(&switchReport, sizeof(switchReport), priority, allowAnalogScheduling);
+		if (sent) memcpy(last_report, &switchReport, sizeof(switchReport));
 	}
-	return false;
+	scheduler.endInputProcessing();
+	return sent;
 }
 
 // tud_hid_get_report_cb
@@ -92,6 +111,9 @@ bool SwitchDriver::vendor_control_xfer_cb(uint8_t rhport, uint8_t stage, tusb_co
 }
 
 const uint16_t * SwitchDriver::get_descriptor_string_cb(uint8_t index, uint16_t langid) {
+	if (index >= TU_ARRAY_SIZE(switch_string_descriptors))
+		return nullptr;
+
 	const char *value = (const char *)switch_string_descriptors[index];
 	return getStringDescriptor(value, index); // getStringDescriptor returns a static array
 }

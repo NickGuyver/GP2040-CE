@@ -4,9 +4,9 @@ if(WIN32)
 else()
     set(USERHOME $ENV{HOME})
 endif()
-set(sdkVersion 2.1.1)
-set(toolchainVersion 14_2_Rel1)
-set(picotoolVersion 2.1.1)
+set(sdkVersion 2.3.1)
+set(toolchainVersion 15_2_Rel1)
+set(picotoolVersion 2.3.1)
 set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
 if (EXISTS ${picoVscode})
     include(${picoVscode})
@@ -18,20 +18,49 @@ else()
   set(PICO_BOARD pico CACHE STRING "Board type")
 endif()
 
+if(DEFINED ENV{PICO_PLATFORM})
+  set(PICO_PLATFORM $ENV{PICO_PLATFORM} CACHE STRING "Board platform")
+else()
+  set(PICO_PLATFORM rp2040 CACHE STRING "Board platform")
+endif()
+
+if(DEFINED ENV{GP2040_BOARDCONFIG})
+  set(GP2040_BOARDCONFIG $ENV{GP2040_BOARDCONFIG})
+elseif(NOT DEFINED GP2040_BOARDCONFIG)
+  set(GP2040_BOARDCONFIG XS-2040)
+endif()
+
+# check for existing cmake files in the event of changing PICO_BOARD or PICO_PLATFORM
+if (GP2040_BOARDCONFIG)
+  message("GP2040-CE board config is set: ${GP2040_BOARDCONFIG}")
+  set(GP2040_BOARD_CONFIG_FILE "${CMAKE_CURRENT_LIST_DIR}/configs/${GP2040_BOARDCONFIG}/${GP2040_BOARDCONFIG}.cmake")
+
+  if (EXISTS "${GP2040_BOARD_CONFIG_FILE}")
+    # include the board config file
+    message(STATUS "Using board config file: ${GP2040_BOARD_CONFIG_FILE}")
+    message(STATUS "${PICO_BOARD_HEADER_DIRS}")
+
+    set(PICO_BOARD_HEADER_DIRS "${CMAKE_CURRENT_LIST_DIR}/configs/${GP2040_BOARDCONFIG}")
+
+    include("${GP2040_BOARD_CONFIG_FILE}")
+  else()
+    # skip the config and fall back to defaults
+    # message(FATAL_ERROR "GP2040_BOARDCONFIG '${GP2040_BOARDCONFIG}' not found.\n" "Expected: ${GP2040_BOARD_CONFIG_FILE}")
+  endif()
+endif()
+
 cmake_minimum_required(VERSION 3.10...4.0)
 include(CMakePrintHelpers)
 
 # enable compile commands for use by IDE autocompletion
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(GP2040_BOARDCONFIG XS-2040)
-
 # initialize the SDK based on PICO_SDK_PATH
 # note: this must happen before project()
 include(pico_sdk_import.cmake)
 
-if (PICO_SDK_VERSION_STRING VERSION_LESS "2.1.1")
-  message(FATAL_ERROR "Raspberry Pi Pico SDK version 2.1.1 (or later) required. Your version is ${PICO_SDK_VERSION_STRING}")
+if (PICO_SDK_VERSION_STRING VERSION_LESS "2.3.1")
+  message(FATAL_ERROR "Raspberry Pi Pico SDK version 2.3.1 (or later) required. Your version is ${PICO_SDK_VERSION_STRING}")
 endif()
 
 # set the version for webconfig, etc. based on git
@@ -57,12 +86,6 @@ message("GIT_REPO_BUILD_ID is ${GIT_REPO_BUILD_ID}")
 project(GP2040-CE LANGUAGES C CXX ASM VERSION ${CMAKE_GIT_REPO_VERSION})
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
-
-if(DEFINED ENV{GP2040_BOARDCONFIG})
-  set(GP2040_BOARDCONFIG $ENV{GP2040_BOARDCONFIG})
-elseif(NOT DEFINED GP2040_BOARDCONFIG)
-  set(GP2040_BOARDCONFIG Pico)
-endif()
 
 if(DEFINED ENV{SKIP_SUBMODULES})
   set(SKIP_SUBMODULES $ENV{SKIP_SUBMODULES})
@@ -146,6 +169,8 @@ compile_proto()
 #pull in tinyUSB
 set(PICO_TINYUSB_PATH "${CMAKE_CURRENT_LIST_DIR}/lib/tinyusb")
 
+set(PICO_USE_FASTEST_SUPPORTED_CLOCK 1)
+
 # initialize the Raspberry Pi Pico SDK
 pico_sdk_init()
 
@@ -157,7 +182,7 @@ add_subdirectory(lib)
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   # Activate some compiler / linker options to aid us with diagnosing stack space issues in Debug builds
-  add_compile_options(-fstack-usage -Wstack-usage=500)
+  add_compile_options(-fstack-usage -Wstack-usage=500 -Wnull-dereference -Wcast-align -Wimplicit-fallthrough)
   add_compile_definitions(PICO_USE_STACK_GUARDS=1)
 endif()
 
@@ -172,6 +197,9 @@ src/gamepad.cpp
 src/gamepad/GamepadState.cpp
 src/addonmanager.cpp
 src/playerleds.cpp
+src/drivers/shared/USBReportScheduler.cpp
+src/drivers/shared/InputReportPolicy.cpp
+src/drivers/shared/switchidentity.cpp
 src/drivers/shared/xinput_host.cpp
 src/drivers/shared/xgip_protocol.cpp
 src/drivers/shared/xsm3/excrypt_des.c
@@ -191,9 +219,16 @@ src/drivers/ps3/PS3Driver.cpp
 src/drivers/ps4/PS4Auth.cpp
 src/drivers/ps4/PS4AuthUSBListener.cpp
 src/drivers/ps4/PS4Driver.cpp
+src/drivers/ps5/PS5AuthDetector.cpp
+src/drivers/ps5/PS5Driver.cpp
+src/drivers/ps5/PS5ModeDriver.cpp
+src/drivers/ps5/auth/MayflashS5Dongle.cpp
+src/drivers/ps5/auth/P5GeneralDongle.cpp
 src/drivers/psclassic/PSClassicDriver.cpp
+src/drivers/sinput/SInputDriver.cpp
 src/drivers/switch/SwitchDriver.cpp
 src/drivers/switchpro/SwitchProDriver.cpp
+src/drivers/switch2pro/Switch2ProDriver.cpp
 src/drivers/xbone/XBOneAuth.cpp
 src/drivers/xbone/XBOneAuthUSBListener.cpp
 src/drivers/xbone/XBOneDriver.cpp
@@ -206,9 +241,9 @@ src/drivers/xboxog/XboxOriginalDriver.cpp
 src/drivers/xinput/XInputAuth.cpp
 src/drivers/xinput/XInputAuthUSBListener.cpp
 src/drivers/xinput/XInputDriver.cpp
+src/drivers/xinput/XInputReportPolicy.cpp
 src/interfaces/i2c/i2cdevicebase.cpp
 src/interfaces/i2c/pcf8575/pcf8575.cpp
-src/interfaces/i2c/ssd1306/obd_ssd1306.cpp
 src/interfaces/i2c/ssd1306/tiny_ssd1306.cpp
 src/display/ui/elements/GPWidget.cpp
 src/display/ui/elements/GPButton.cpp
@@ -232,14 +267,19 @@ src/display/GPGFX_UI.cpp
 src/drivermanager.cpp
 src/eventmanager.cpp
 src/layoutmanager.cpp
+src/hostlighting.cpp
+src/keyboardinterface.cpp
+src/lightingreport.cpp
 src/peripheralmanager.cpp
 src/storagemanager.cpp
 src/system.cpp
 src/usbdriver.cpp
+src/usbfunctionmanager.cpp
 src/usbhostmanager.cpp
 src/config_legacy.cpp
 src/config_utils.cpp
 src/webconfig.cpp
+src/addons/absolute_analog.cpp
 src/addons/analog.cpp
 src/addons/board_led.cpp
 src/addons/bootsel_button.cpp
@@ -249,6 +289,7 @@ src/addons/buzzerspeaker.cpp
 src/addons/dualdirectional.cpp
 src/addons/keyboard_host.cpp
 src/addons/keyboard_host_listener.cpp
+src/addons/i2canalog1115.cpp
 src/addons/i2canalog1219.cpp
 src/addons/i2c_gpio_pcf8575.cpp
 src/addons/display.cpp
@@ -259,7 +300,7 @@ src/addons/rotaryencoder.cpp
 src/addons/reverse.cpp
 src/addons/drv8833_rumble.cpp
 src/addons/turbo.cpp
-src/addons/slider_socd.cpp
+src/addons/slider_profile.cpp
 src/addons/wiiext.cpp
 src/addons/input_macro.cpp
 src/addons/snes_input.cpp
@@ -270,12 +311,22 @@ src/addons/gamepad_usb_host_listener.cpp
 src/addons/tg16_input.cpp
 src/animationstation/animation.cpp
 src/animationstation/animationstation.cpp
+src/animationstation/effects/burstcolor.cpp
 src/animationstation/effects/chase.cpp
-src/animationstation/effects/customtheme.cpp
-src/animationstation/effects/customthemepressed.cpp
+src/animationstation/effects/idletimeout.cpp
+src/animationstation/effects/jigglestaticcolor.cpp
+src/animationstation/effects/jiggletwostaticcolor.cpp
+src/animationstation/effects/rain.cpp
 src/animationstation/effects/rainbow.cpp
+src/animationstation/effects/randomcolor.cpp
 src/animationstation/effects/staticcolor.cpp
-src/animationstation/effects/statictheme.cpp
+src/hosts/DualsensePS5Host.cpp
+src/hosts/DualshockPS4Host.cpp
+src/hosts/GoogleStadioHost.cpp
+src/hosts/DrivingForceHost.cpp
+src/hosts/Ultrastik360Host.cpp
+src/hosts/SwitchProHost.cpp
+src/hosts/Xbox360Host.cpp
 ${PROTO_OUTPUT_DIR}/enums.pb.c
 ${PROTO_OUTPUT_DIR}/config.pb.c
 )
@@ -292,10 +343,11 @@ tinyusb_host
 tinyusb_pico_pio_usb
 CRC32
 FlashPROM
+ADS1115
 ADS1219
 ADS1256
 NeoPico
-OneBitDisplay
+QuadratureEncoder
 ArduinoJson
 rndis
 hardware_adc
@@ -316,6 +368,7 @@ headers/drivers/shared
 headers/events
 headers/interfaces
 headers/interfaces/i2c
+headers/interfaces/i2c/ads1115
 headers/interfaces/i2c/ads1219
 headers/interfaces/i2c/pcf8575
 headers/interfaces/i2c/ssd1306
@@ -329,6 +382,7 @@ headers/display/ui/elements
 headers/display/ui/screens
 headers/animationstation
 headers/animationstation/effects
+headers/hosts
 configs/${GP2040_BOARDCONFIG}
 ${PROTO_OUTPUT_DIR}
 ${CMAKE_BINARY_DIR}/headers
@@ -339,6 +393,10 @@ target_compile_definitions(${PROJECT_NAME} PUBLIC
   BOARD_CONFIG_FILE_NAME="$<TARGET_FILE_BASE_NAME:${PROJECT_NAME}>"
   GP2040_BOARDCONFIG="${GP2040_BOARDCONFIG}"
 )
+
+if(PICO_RP2040)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC PICO_FLOAT_IN_RAM=1)
+endif()
 
 target_include_directories(${PROJECT_NAME}  PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}
@@ -353,7 +411,7 @@ install(FILES
     DESTINATION .
 )
 
-if (NOT (DEFINED ENV(CI)) AND (EXISTS ${CMAKE_SOURCE_DIR}/modules/Custom.cmake))
+if (NOT (DEFINED ENV{CI}) AND (EXISTS ${CMAKE_SOURCE_DIR}/modules/Custom.cmake))
   message(STATUS "Found custom script.")
 	include(${CMAKE_SOURCE_DIR}/modules/Custom.cmake)
 endif()

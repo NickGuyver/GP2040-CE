@@ -5,11 +5,12 @@ export default {
 	'gamepad-settings-header-text': 'コントローラ設定',
 	'input-mode-label': '入力モード',
 	'current-input-mode-label': '現在の入力モード',
-	'input-mode-extra-label': 'Switch タッチパッドと Share',
+	'input-mode-extra-label': 'タッチパッドとShareを入れ替え',
 	'input-mode-options': {
 		none: 'モード未選択',
 		'nintendo-switch': '任天堂Switch',
 		'nintendo-switch-pro': '任天堂Switch Pro',
+		'nintendo-switch2-pro': '任天堂Switch 2 Pro',
 		generic: '標準HID',
 		keyboard: 'キーボード',
 		mdmini: 'Sega Genesis/メガドライブ Mini',
@@ -20,6 +21,9 @@ export default {
 	},
 	'input-mode-group': {
 		primary: '主要入力モード',
+		sony: 'ソニーモード',
+		nintendo: '任天堂モード',
+		microsoft: 'マイクロソフトモード',
 		mini: 'Mini/Classic コンソールモード',
 	},
 	'boot-input-mode-label': '起動時入力モード',
@@ -41,7 +45,7 @@ export default {
 	},
 	'socd-cleaning-mode-label': 'SOCDクリーニングモード',
 	'socd-cleaning-mode-note':
-		'注：PS4、PS3、任天堂SwitchおよびミニコンソールシリーズのモードではSOCDクリーニングモード無効設定はできないため、ニュートラルSOCDクリーニングに設定されます。',
+		'注：PS4、PS3、任天堂Switch・Switch ProおよびミニコンソールシリーズのモードではSOCDクリーニングモード無効設定はできないため、ニュートラルSOCDクリーニングに設定されます。',
 	'socd-cleaning-mode-options': {
 		'up-priority': '上優先',
 		neutral: 'ニュートラル',
@@ -49,30 +53,170 @@ export default {
 		'first-win': '先入力優先',
 		off: '無効',
 	},
+	'advanced-socd-description':
+		'各スロットの各軸毎にルール設定。有効化されたスロットは上記のSOCDクリーナモードリストに表示され、ホットキーかGPIO端子に割り当て可能になります。スロットが有効な場合、二重の軸入力はニュートラル判定となります。',
+	'advanced-socd-enabled-label': 'SOCD詳細設定',
+	'advanced-socd-name-label': '名称',
+	'advanced-socd-up-down-label': '上下同時',
+	'advanced-socd-left-right-label': '左右同時',
+	'advanced-socd-action-label': 'カスタムSOCD: {{name}}',
+	'advanced-socd-axis-neutral': 'ニュートラル',
+	'advanced-socd-axis-last-win': '後入力優先',
+	'advanced-socd-axis-first-win': '先入力優先',
+	'advanced-socd-axis-off': 'クリーナ無効',
+	'advanced-socd-axis-up-priority': '上優先',
 	'profile-label': 'プロファイル',
 	'debounce-delay-label': 'チャタリング除去ディレイ(ミリ秒)',
-	'mini-menu-gamepad-input': 'ディスプレイメニューの入力にゲームパッド入力を利用',
+	'mini-menu-gamepad-input':
+		'ディスプレイメニューの入力にゲームパッド入力を利用',
 	'ps4-mode-explanation-text':
 		'PS4モードはGP2040-CEコントローラを認証済みPS4コントローラとして動作させることができます。',
 	'ps4-mode-warning-text':
 		'<span>⏳ 警告 ⏳:</span> 認証無しの場合8分でPS4はタイムアウトして切断します.',
 	'ps4-usb-host-mode-text':
 		'<span>補足: </span> USB 周辺機器が有効化されており、PS4に互換性のあるデバイスが接続されていることを確認してください。',
+	'switch2-pro-identity-label': 'コントローラ種別',
+	'switch2-pro-identity-options': {
+		pro2: 'Switch 2 Pro コントローラ',
+		gamecube: 'ニンテンドー ゲームキューブ コントローラ',
+	},
+	'switch2-pro-joycon2-color-explanation':
+		'Switch 2上でこのコントローラを何色で表示するかを設定します。',
+	'switch2-pro-joycon2-color-presets': {
+		stock: '標準',
+		'purple-green': '紫 / 緑',
+		'blue-yellow': '青 / 黄',
+		'legendary-left': '伝説40周年 左',
+		'legendary-right': '伝説40周年 右',
+		custom: 'カスタム',
+	},
+	'switch2-pro-joycon2-color-parts': {
+		body: '本体',
+		buttons: 'ボタン',
+		accent: 'アクセント',
+		stick: 'スティック',
+	},
+	'switch2-pro-color-label': 'コントローラ表示色',
+	'switch2-pro-color-explanation':
+		'Switch 2上でこのコントローラを何色で表示するかを設定します。',
+	'switch2-pro-color-presets': {
+		stock: '標準',
+		legendary: '伝説40周年',
+		gp2040: 'GP2040-CE',
+		custom: 'カスタム',
+	},
+	'switch2-pro-color-parts': {
+		'face-plate': 'フェースプレート',
+		buttons: 'ボタン',
+		highlight: 'ハイライト',
+		'main-body': '本体',
+		'left-shoulder': '左ショルダー',
+		'right-shoulder': '右ショルダー',
+		sticks: 'アナログスティック',
+		'left-ring': '左リング',
+		'right-ring': '右リング',
+	},
 	'ps4-id-mode-label': '識別モード',
 	'ps4-id-mode-explanation-text':
 		'<ul><li>コンソールモードはPS4接続時に利用してください。</li><li></li>リモート/エミュレーションモードはエミュレーションレイヤーとの接続やリモートプレイ環境でDualShock 4互換コントローラーが必要な際にのみ利用してください。</ul>',
+	'generic-dpad-mode-label': '十字キー入力',
+	'generic-dpad-mode-options': {
+		'hat-and-buttons': 'ハット + ボタン',
+		'hat-only': 'ハットのみ',
+		'buttons-only': 'ボタンのみ',
+	},
+	'keyboard-interface-label': 'キーボードインターフェース',
+	'keyboard-interface-text':
+		"コントローラとキーボード入力の混在設定用。キーボードをこのモードのコントローラーの入力にあたるXInput、汎用HIDおよびSInputと同時に利用可能にします。キーボード入力送信のキー送信ボタン等はコントローラ側として扱われます。",
+	'keyboard-interface-xinput-mode-label': 'XInput キーボード',
+	'keyboard-interface-xinput-mode-options': {
+		off: '無効 (標準設定, ゲームコンソール向け)',
+		on: '常時有効 (PC専用設定)',
+		auto: '自動 (ホスト自動判定)',
+	},
+	'keyboard-interface-xinput-mode-help':
+		'XInputがホスト照明制御機能サポート状態をどう応答するかの設定です。無効にすることで一般的なコンソール用コントローラーと同様の挙動になります。常時有効のばあい、ホスト照明制御機能有りを起動時から常にレポートするため、ＰＣ専用の設定となります。自動にすることで、ホストがＰＣであることを判別でき次第照明制御機能が有効であることを報告します。キーボード、汎用HIDおよびSInputモードでは常時有効となります。',
+	'keyboard-interface-send-key-text':
+		'コントローラボタン入力の代わりにキー入力を送信するべき設定を各ボタンに設定します。未設定のボタンはコントローラのボタンとして動作します。D-Padモードを左アナログ、又は右アナログスティックとして指定している場合、各方向ボタンはコントローラー側として処理されキー入力送信は行われません。',
+	'switch-pro-controller-type-label': 'コントローラ種別',
+	'switch-pro-controller-type-options': {
+		pro: 'プロコントローラ',
+		'super-famicom': 'NSO スーパーファミコン',
+		n64: 'NSO 任天堂64',
+		'mega-drive': 'NSO メガドライブ',
+		'famicom-i': 'NSO ファミコン I',
+		'famicom-ii': 'NSO ファミコン II',
+	},
+	'switch-pro-color-label': 'コントローラ表示色',
+	'switch-pro-color-explanation':
+		'このコントローラをSwitchが何色で表示するかを設定します。',
+	'switch-pro-color-presets': {
+		stock: '標準',
+		splat: 'スプラ',
+		xblade: 'ゼノ',
+		'legendary-tears': '伝説',
+		custom: 'カスタム',
+	},
+	'switch2-pro-gamecube-no-options':
+		'GameCubeコントローラモードに追加の設定はありません。',
+	'switch2-pro-joycon2-experimental-warning':
+		'<strong>注意:</strong> {{mode}} モードは実験機能です。大抵の場合においては他のSwitch 2 Pro コントローラー等のコントローラ種別を選択することを推奨します。このモードを試したい場合はNintendo Switch 2のコントローラー接続画面でペアリングボタンを押してJoy-Con 2が水平状態で表示されたことを確認ください。この作業はSwtich 2がスリープから復帰する毎に実施する必要が有ります。メイン画面でペアリングしてしまうとJoy-Conが縦状態でペアリングされボタンのマッピングが正しく動作しません。',
+	'switch-pro-joycon-single-note':
+		"Joy-Con単体での利用の場合は、「持ちかた/順番を変える」に行きSL+SR ({{buttons}}) を押下してください。この操作は {{mode}} とJoy-Con (L + R)モードを切替える毎に実施が必要です",
+	'switch-pro-joycon-single-warning':
+		'<strong>注意:</strong> Joy-Con (L) and Joy-Con (R) モードは通常利用は非推奨となっており、特定のアクセサリ開発等で単体のJoy-Conモードが必要な人向けです。特段の理由がない場合は Pro コントローラや Joy-Con （L + R)モードをご利用ください。',
+	'switch-pro-joycon-pair-warning':
+		"<strong>注意:</strong> Joy-Con (L + R) を接続するためには「持ちかた/順番を変える」セクションで L + R ({{buttons}}) を押下する必要がある場合があります。",
+	'switch-pro-genesis-warning':
+		'<strong>注意:</strong> このコントローラ種別はSwitchにシステムアイコンがありません。よってシステムメニュー上はProコントローラとして表示されます。NSO Genesisアプリでは正しくコントローラアイコンが表示表示されます。',
+	'switch-pro-joycon-color-explanation':
+		'このJoy-ConをSwitchが何色で表示するかを設定します。本体とボタンのみが表示対象です。',
+	'switch-pro-joycon-color-presets': {
+		grey: '標準グレー',
+		neon: '標準ネオン',
+		white: '白 (OLED)',
+		black: '黒',
+		blue: '青',
+		'neon-yellow': 'ネオンイエロー',
+		'neon-green-pink': 'ネオングリーン / ネオンピンク',
+		'neon-purple-orange': 'ネオンパープル / ネオンオレンジ',
+		'pastel-pink-yellow': 'パステルピンク / パステルイエロー',
+		'pastel-purple-green': 'パステルパープル / パステルグリーン',
+		'animal-x': 'あつまれ',
+		monster: 'モンハン',
+		'plumber-red': '配管工の赤',
+		'plumber-red-blue': '配管工の赤青',
+		fort: 'フォトナ',
+		'legendary-sword': '伝説 剣',
+		'legendary-tears': '伝説',
+		splat: 'スプラ 青 / 黄色',
+		pocket: 'ポケ 朱 / 紫',
+		custom: 'カスタム',
+	},
+	'switch-pro-color-parts': {
+		body: '本体',
+		buttons: 'ボタン',
+		'left-grip': '左グリップ',
+		'right-grip': '右グリップ',
+		'left-body': '左本体',
+		'left-buttons': '左ボタン',
+		'right-body': '右本体',
+		'right-buttons': '右ボタン',
+	},
 	'ps4-id-mode-options': {
 		console: 'コンソール',
 		emulation: 'リモート/エミュレーション',
 	},
 	'ps5-mode-explanation-text':
-		'PS5モードはGP2040-CEコントローラを認証済みPS5互換アケコンとして動作させることができます。',
+		'PS5モードはGP2040-CEコントローラを認証済みPS5互換コントローラとして動作させることができます。',
 	'ps5-mode-warning-text':
 		'<span>⏳ 警告 ⏳:</span> 認証無しの場合8分でPS5はタイムアウトして切断します.',
 	'ps5-usb-host-mode-text':
 		'<span>補足: </span> USB 周辺機器が有効化されており、PS5に互換性のあるデバイスが接続されていることを確認してください。',
 	'xbone-mode-text':
 		'<span>補足: </span> XBox One モードで正しく認証するにははUSBホスト接続とUSBドングルが必要です。',
+	'p5general-mode-text':
+		'<span>補足: </span> PS5のP5Generalモードで正しく認証するにはUSBホスト接続と <span>P5General</span> が必要です',
 	'xinput-mode-text':
 		'<span>補足:</span> XInput モードはドングル無しでXbox 360で利用可能です。外部の認証ドングルを利用したい場合のみUSBを選択してください。',
 	'hotkey-settings-label': 'ホットキー設定',
@@ -126,6 +270,8 @@ export default {
 		'load-profile-5': 'プロファイル #5をロード',
 		'load-profile-6': 'プロファイル #6をロード',
 		'reboot-default': 'GP2040-CEを再起動',
+		'reboot-webconfig': 'GP2040-CEをWeb Configモードで再起動',
+		'reboot-usb': 'GP2040-CEをBOOTSEL/USBモードで再起動',
 		'save-config': '設定を保存',
 		'next-profile': '次のプロファイル',
 		'previous-profile': '前のプロファイル',
@@ -139,6 +285,23 @@ export default {
 		'focus-mode-toggle': 'フォーカスモード切替え',
 		'turbo-count-up': 'ターボカウントUP',
 		'turbo-count-down': 'ターボカウントDOWN',
+		'ls-up': '左スティック上',
+		'ls-down': '左スティック下',
+		'ls-left': '左スティック左',
+		'ls-right': '左スティック右',
+		'rs-up': '右スティック上',
+		'rs-down': '右スティック下',
+		'rs-left': '右スティック左',
+		'rs-right': '右スティック右',
+		'absolute-analog-1': 'アナログ絶対値 1',
+		'absolute-analog-2': 'アナログ絶対値 2',
+		'absolute-analog-3': 'アナログ絶対値 3',
+		'absolute-analog-4': 'アナログ絶対値 4',
+		'absolute-analog-5': 'アナログ絶対値 5',
+		'absolute-analog-6': 'アナログ絶対値 6',
+		'absolute-analog-7': 'アナログ絶対値 7',
+		'absolute-analog-8': 'アナログ絶対値 8',
+		'absolute-analog-9': 'アナログ絶対値 9',
 	},
 	'forced-setup-mode-label': '強制セットアップモード',
 	'forced-setup-mode-options': {
@@ -151,8 +314,8 @@ export default {
 	'forced-setup-mode-modal-body':
 		'保存後にコントローラモードで再起動すると、以降Web設定モードにはアクセスできなくなります。注意点をよく理解したうえで、保存ボタンを有効化するには「{{warningCheckText}}」を以下に入力してください。閉じるボタンを押下した場合はこの設定は元に戻され保存されます。',
 	'4-way-joystick-mode-label': '4方向ジョイスティックモード',
-	'lock-hotkeys-label': 'ホットキーをロック',
 	'keyboard-mapping-header-text': 'キーボードキー割り当て',
+	'keyboard-profile-label': 'プロファイル',
 	'keyboard-mapping-sub-header-text':
 		'以下のフォームを利用してボタンとキーの割り当て変更をしてください。',
 	'usb-override': {
@@ -161,7 +324,7 @@ export default {
 			'危険: 無効なUSBパラメータを設定するとデバイスが動作しなくなります。',
 		'product-name': '製品名',
 		manufacturer: '製造者',
-		version: 'バージョン',
+		version: 'シリアル',
 		'physical-warning-danger': '⚡ 物理ID変更 ⚡ ',
 		'product-id': 'プロダクトID',
 		'vendor-id': 'ベンダーID',

@@ -6,7 +6,10 @@
 #include "drivers/hid/HIDDriver.h"
 #include "drivers/hid/HIDDescriptors.h"
 #include "drivers/shared/driverhelper.h"
+#include "drivers/shared/InputReportPolicy.h"
+#include "drivers/shared/USBReportScheduler.h"
 #include "storagemanager.h"
+#include "usbfunctionmanager.h"
 
 static bool hid_control_xfer_cb(uint8_t rhport, uint8_t stage, tusb_control_request_t const * request)
 {
@@ -26,16 +29,24 @@ void HIDDriver::initialize() {
 		.name = "HID",
 	#endif
 		.init = hidd_init,
-		.reset = hidd_reset,
-		.open = hidd_open,
+		.reset = USBReportScheduler::resetHid,
+		.open = USBReportScheduler::openHid,
 		.control_xfer_cb = hid_control_xfer_cb,
-		.xfer_cb = hidd_xfer_cb,
-		.sof = NULL
+		.xfer_cb = USBReportScheduler::onHidTransfer,
+		.sof = USBReportScheduler::onSof
 	};
 }
 
 // Generate HID report from gamepad and send to TUSB Device
 bool HIDDriver::process(Gamepad * gamepad) {
+	USBReportScheduler &scheduler = USBReportScheduler::getInstance();
+	if (analogSchedulingProfile != gamepad->lastReinitProfileNumber) {
+		analogSchedulingProfile = gamepad->lastReinitProfileNumber;
+		analogSchedulingAllowed = !hasDigitalAxisMappings();
+		scheduler.resetInputTiming();
+	}
+	scheduler.beginInputProcessing();
+
 	switch (gamepad->state.dpad & GAMEPAD_MASK_DPAD)
 	{
 		case GAMEPAD_MASK_UP:                        hidReport.direction = HID_HAT_UP;        break;
@@ -93,22 +104,42 @@ bool HIDDriver::process(Gamepad * gamepad) {
 		| (gamepad->pressedE12()   ? GAMEPAD_MASK_E12    : 0)
 	;
 
+	const GenericDpadMode dpadMode = Storage::getInstance().getGamepadOptions().genericDpadMode;
+	if (dpadMode == GENERIC_DPAD_HAT_ONLY) {
+		hidReport.buttons &= ~(GAMEPAD_MASK_DU | GAMEPAD_MASK_DD | GAMEPAD_MASK_DL | GAMEPAD_MASK_DR);
+	} else if (dpadMode == GENERIC_DPAD_BUTTONS_ONLY) {
+		hidReport.direction = HID_HAT_NOTHING;
+	}
+
+	if (gamepad->hasAnalogTriggers || gamepad->hasLeftAnalogStick) {
+		if (gamepad->state.lt > 0)
+			hidReport.buttons |= GAMEPAD_MASK_L2;
+	}
+	if (gamepad->hasAnalogTriggers || gamepad->hasRightAnalogStick) {
+		if (gamepad->state.rt > 0)
+			hidReport.buttons |= GAMEPAD_MASK_R2;
+	}
+
 	// Wake up TinyUSB device
 	if (tud_suspended())
 		tud_remote_wakeup();
 
-	void * report = &hidReport;
-	uint16_t report_size = sizeof(hidReport);
-	if (memcmp(last_report, report, report_size) != 0)
-	{
-		// HID ready + report sent, copy previous report
-		if (tud_hid_ready() && tud_hid_report(0, report, report_size) == true ) {
-			memcpy(last_report, report, report_size);
-			return true;
+	bool reportSent = false;
+	if (scheduler.needsReport() || memcmp(last_report, &hidReport, sizeof(hidReport)) != 0) {
+		USBReportPriority priority{hidReport.buttons};
+		if (dpadMode != GENERIC_DPAD_BUTTONS_ONLY) {
+			// Keep each hat position, including neutral, distinct for report replacement.
+			uint32_t const hatPriority = uint32_t{1} << hidReport.direction;
+			priority.digital |= uint64_t{hatPriority} << 32;
+		}
+		bool const allowAnalogScheduling = analogSchedulingAllowed && gamepad->getActiveDpadMode() == DPAD_MODE_DIGITAL;
+		if (scheduler.sendDirectReport(&hidReport, sizeof(hidReport), priority, allowAnalogScheduling)) {
+			memcpy(last_report, &hidReport, sizeof(hidReport));
+			reportSent = true;
 		}
 	}
-	
-	return false;
+	scheduler.endInputProcessing();
+	return reportSent;
 }
 
 // tud_hid_get_report_cb
@@ -126,6 +157,9 @@ bool HIDDriver::vendor_control_xfer_cb(uint8_t rhport, uint8_t stage, tusb_contr
 }
 
 const uint16_t * HIDDriver::get_descriptor_string_cb(uint8_t index, uint16_t langid) {
+    if (index >= TU_ARRAY_SIZE(hid_string_descriptors))
+        return nullptr;
+
     char *value;
     // Check for override settings
     GamepadOptions & gamepadOptions = Storage::getInstance().getGamepadOptions();
@@ -139,6 +173,7 @@ const uint16_t * HIDDriver::get_descriptor_string_cb(uint8_t index, uint16_t lan
                 break;
             case 3:
                 value = gamepadOptions.usbDescVersion;
+                break;
             default:
                 value = (char *)hid_string_descriptors[index];
                 break;
@@ -169,7 +204,7 @@ const uint8_t * HIDDriver::get_hid_descriptor_report_cb(uint8_t itf) {
 }
 
 const uint8_t * HIDDriver::get_descriptor_configuration_cb(uint8_t index) {
-	return hid_configuration_descriptor;
+	return USBFunctionManager::getInstance().getConfigurationDescriptor(hid_configuration_descriptor);
 }
 
 const uint8_t * HIDDriver::get_descriptor_device_qualifier_cb() {

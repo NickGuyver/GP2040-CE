@@ -34,6 +34,7 @@ public:// USB Listener Features
     virtual void set_report_complete(uint8_t dev_addr, uint8_t instance, uint8_t report_id, uint8_t report_type, uint16_t len) {}
     virtual void get_report_complete(uint8_t dev_addr, uint8_t instance, uint8_t report_id, uint8_t report_type, uint16_t len) {}
     void process();
+    bool keyboardMounted() const { return _keyboard_host_mounted; }
 private:
     uint8_t getKeycodeFromModifier(uint8_t modifier);
     void preprocess_report();
@@ -67,6 +68,7 @@ private:
     bool _mouse_host_mounted;
     uint8_t _mouse_dev_addr;
     uint8_t _mouse_instance;
+    uint16_t mouseButtons = 0;
     uint16_t mouseLeftMapping;
     uint16_t mouseMiddleMapping;
     uint16_t mouseRightMapping;
@@ -74,7 +76,7 @@ private:
     uint8_t mouseMovementMode;
     float mouseSensitivityScale;
     uint32_t mouseResetMS;
-    uint32_t mouseResetNextTimer;
+    uint32_t lastMouseReport;
     int16_t joystickMid;
     int16_t mouseX;
     int16_t mouseY;
